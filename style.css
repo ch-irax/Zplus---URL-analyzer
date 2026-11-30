@@ -101,8 +101,15 @@
 /* Container Queries & Modern Props */
 .results-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+    .results-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+    }
 }
 
 /* Hide Scrollbar for specific elements */
@@ -160,10 +167,17 @@ body {
 /* ==================== HERO MORPH FRAME & ACCENT LINES ==================== */
 .hero-morph-frame {
     position: relative;
-    max-width: 900px;
+    max-width: 820px;
     margin: 0 auto;
-    padding: 2rem 1rem;
+    padding: 1.5rem 0.75rem;
     box-sizing: border-box;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .hero-morph-frame {
+        padding: 2rem 1.5rem;
+    }
 }
 
 .hero-green-line {
@@ -188,30 +202,39 @@ body {
 
 /* ==================== HERO TITLE ==================== */
 .hero-title {
-    /*
-     * Target: "Identify & Secure" on ONE line across all common viewports.
-     * Orbitron is a wide geometric typeface (~0.7 ch/em ratio).
-     * "Identify & Secure" = ~17 chars → needs ~12em at the font size.
-     * max-width of frame is 900px → safe max ≈ 900/12 ≈ 75px ≈ 4.7rem.
-     * We cap at 4rem to leave breathing room on tablets.
-     */
-    font-size: clamp(1.55rem, 3.9vw, 4rem);
+    /* Proportional fluid clamp: fits "Identify & Secure" without wrapping or oversized distortion */
+    font-size: clamp(1.15rem, 3.2vw, 2.75rem);
     font-weight: 900;
-    letter-spacing: 0.03em;      /* slight positive tracking — Orbitron reads cleanest here */
-    line-height: 1.18;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
     color: #FFFFFF;
     text-shadow: none;
     margin: 0;
-    padding: 0.4rem 0;
+    padding: 0.25rem 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: geometricPrecision;
+    text-align: center;
 }
 
 .hero-line {
     display: block;
     margin: 0;
     padding: 0;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Mobile-first adjustments for small screens (<480px) */
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: clamp(1.02rem, 4.8vw, 1.45rem);
+        letter-spacing: 0.01em;
+        line-height: 1.22;
+    }
+    .hero-morph-frame {
+        padding: 1.25rem 0.5rem;
+    }
 }
 
 /* ==================== MORPH STAGE — ZERO FILTER APPROACH ==================== */
@@ -220,32 +243,33 @@ body {
 
 .hero-morph-line {
     position: relative;
-    /*
-     * Height must be tall enough for one line of text at the title's font size.
-     * 1.5em gives comfortable headroom so the word isn't clipped top or bottom.
-     * Hidden words start/end at ±120% — well outside this window.
-     */
-    height: 1.5em;
+    height: 1.35em;
+    min-height: 1.35em;
     overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
+    max-width: 100%;
+    margin: 0.08em 0;
 }
 
 .morph-stage {
     position: relative;
-    display: inline-block;
-    height: 100%;       /* fill the morph-line height */
-    min-width: max-content;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 /* Each word sits absolutely inside the morph-stage */
 .morph-word {
     display: block;
     position: absolute;
-    top: 50%;                       /* centre vertically within the 1.5em window */
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%) translateY(-50%);
+    transform: translate(-50%, -50%);
     white-space: nowrap;
     color: #FFFFFF;
     will-change: opacity, transform;
@@ -257,23 +281,23 @@ body {
 /* Visible resting state */
 .morph-word.morph-visible {
     opacity: 1;
-    transform: translateX(-50%) translateY(-50%);
+    transform: translate(-50%, -50%);
     transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Hidden standby — parked 120% below, invisible, no transition so load is instant */
+/* Hidden standby — parked below, invisible, no transition so load is instant */
 .morph-word.morph-hidden {
     opacity: 0;
-    transform: translateX(-50%) translateY(70%);
+    transform: translate(-50%, 60%);
     transition: none;
     pointer-events: none;
 }
 
-/* EXIT — slides 120% upward out of the clip window */
+/* EXIT — slides upward out of the clip window */
 .morph-word.morph-exit {
     opacity: 0;
-    transform: translateX(-50%) translateY(-170%);
+    transform: translate(-50%, -160%);
     transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -281,13 +305,10 @@ body {
 /* ENTER — rises from below into the centred position */
 .morph-word.morph-enter {
     opacity: 1;
-    transform: translateX(-50%) translateY(-50%);
+    transform: translate(-50%, -50%);
     transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1),
                 transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-/* Width sync: stage inherits width of active word to prevent centering jitter */
-.morph-stage { min-width: max-content; }
 
 /* Reduced motion: instant swap, no movement */
 @media (prefers-reduced-motion: reduce) {
@@ -297,7 +318,7 @@ body {
     .morph-word.morph-exit,
     .morph-word.morph-enter {
         transition: none !important;
-        transform: translateX(-50%) !important;
+        transform: translate(-50%, -50%) !important;
         filter: none !important;
     }
 }
@@ -305,11 +326,12 @@ body {
 /* ==================== HERO SUBTEXT ==================== */
 .hero-subtext {
     font-family: 'Inter', sans-serif;
-    font-size: clamp(0.9rem, 1.6vw, 1.1rem);
+    font-size: clamp(0.85rem, 1.4vw, 1.05rem);
     color: #71717a; /* zinc-500 */
-    max-width: 38rem;
+    max-width: 36rem;
     margin: 0 auto;
-    line-height: 1.65;
+    padding: 0 1rem;
+    line-height: 1.6;
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
 }
@@ -350,5 +372,31 @@ body {
     color: #10B981;
     transform: scale(1.2) rotate(5deg);
     filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
+}
+
+/* Mobile & Touch Responsiveness Polish */
+@media (max-width: 640px) {
+    .trust-badge {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.65rem;
+    }
+    .radial-progress {
+        --size: 9.5rem;
+        --thickness: 6px;
+    }
+}
+
+/* Smooth horizontal table scrolling on mobile */
+.audit-table-container {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #262626 transparent;
+}
+.audit-table-container::-webkit-scrollbar {
+    height: 4px;
+}
+.audit-table-container::-webkit-scrollbar-thumb {
+    background: #262626;
+    border-radius: 4px;
 }
 

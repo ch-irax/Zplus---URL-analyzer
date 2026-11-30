@@ -51,7 +51,7 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="sticky top-0 z-50 glass border-b border-white/5 px-6 py-4">
+    <nav class="sticky top-0 z-50 glass border-b border-white/5 px-4 sm:px-6 py-4">
         <div class="max-w-7xl mx-auto flex items-center justify-between">
             <div class="flex items-center gap-3 group cursor-pointer logo-group" onclick="resetApp()">
                 <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all duration-300 logo-icon">
@@ -65,12 +65,20 @@
                 <a href="https://github.com/ch-irax/Zplus.git" target="_blank" class="hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold text-[10px]">GitHub</a>
             </div>
             <div class="md:hidden">
-                <i data-lucide="menu" class="w-6 h-6"></i>
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 text-zinc-400 hover:text-white transition-colors focus:outline-none" aria-label="Toggle navigation">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
             </div>
+        </div>
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden md:hidden pt-4 pb-2 border-t border-white/5 mt-4 space-y-3">
+            <button onclick="toggleManual(); toggleMobileMenu();" class="block w-full text-left py-2 px-2 hover:bg-white/5 rounded-lg hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold text-xs">How It Works</button>
+            <a href="https://owasp.org" target="_blank" onclick="toggleMobileMenu();" class="block w-full py-2 px-2 hover:bg-white/5 rounded-lg hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold text-xs">OWASP Security Standard</a>
+            <a href="https://github.com/ch-irax/Zplus.git" target="_blank" onclick="toggleMobileMenu();" class="block w-full py-2 px-2 hover:bg-white/5 rounded-lg hover:text-emerald-400 transition-colors uppercase tracking-widest font-bold text-xs">GitHub Repository</a>
         </div>
     </nav>
 
-    <main class="max-w-7xl mx-auto px-6 py-12 md:py-24 space-y-24">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-20 space-y-12 sm:space-y-16 md:space-y-24">
         
         <!-- Hero Section -->
         <section id="hero" class="relative text-center space-y-8 max-w-5xl mx-auto">
@@ -133,67 +141,72 @@
         <!-- Analysis Sequence -->
         <section id="analysis-sequence" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl">
             <div class="text-center space-y-8 max-w-2xl px-6 w-full">
-                <div id="url-fragments" class="text-3xl md:text-4xl font-mono text-emerald-400 h-10 flex justify-center items-center overflow-hidden"></div>
+                <div id="url-fragments" class="text-2xl sm:text-3xl md:text-4xl font-mono text-emerald-400 h-10 flex justify-center items-center overflow-hidden"></div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                    <div class="relative w-48 h-48 mx-auto">
-                        <svg class="w-full h-full transform -rotate-90">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
+                    <div class="relative w-40 h-40 sm:w-48 sm:h-48 mx-auto">
+                        <svg viewBox="0 0 192 192" class="w-full h-full transform -rotate-90">
                             <circle cx="96" cy="96" r="88" stroke="currentColor" stroke-width="2" fill="transparent" class="text-zinc-900" />
                             <circle id="analysis-progress" cx="96" cy="96" r="88" stroke="currentColor" stroke-width="2" fill="transparent" class="text-emerald-500 transition-all duration-100 ease-linear" stroke-dasharray="552.92" stroke-dashoffset="552.92" />
                         </svg>
                         <div class="absolute inset-0 flex items-center justify-center">
-                            <span id="analysis-percentage" class="text-4xl font-display font-bold text-white">0%</span>
+                            <span id="analysis-percentage" class="text-3xl sm:text-4xl font-display font-bold text-white">0%</span>
                         </div>
                     </div>
                     
-                    <div class="glass p-6 rounded-xl border border-white/5 text-left h-48 overflow-y-auto no-scrollbar font-mono text-sm space-y-2" id="terminal-logs"></div>
+                    <div class="glass p-6 rounded-xl border border-white/5 text-left h-48 overflow-y-auto no-scrollbar font-mono text-xs sm:text-sm space-y-2" id="terminal-logs"></div>
                 </div>
             </div>
         </section>
 
         <!-- Results Panel -->
-        <section id="results-panel" class="hidden space-y-12">
-            <div class="flex flex-col md:flex-row items-end justify-between gap-6 border-b border-white/5 pb-8">
+        <section id="results-panel" class="hidden space-y-8 sm:space-y-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 border-b border-white/5 pb-6 sm:pb-8">
                 <div>
-                    <h2 class="text-3xl font-display font-bold text-white">Analysis Report</h2>
-                    <p id="report-url-display" class="text-zinc-500 font-mono text-sm break-all pt-1"></p>
+                    <h2 class="text-2xl sm:text-3xl font-display font-bold text-white">Forensic Analysis Report</h2>
+                    <p id="report-url-display" class="text-zinc-500 font-mono text-xs sm:text-sm break-all pt-1"></p>
                 </div>
                 <div class="flex gap-4">
-                    <button onclick="resetApp()" class="px-6 py-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium">New Scan</button>
+                    <button onclick="resetApp()" class="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm font-medium">New Scan</button>
                 </div>
             </div>
 
             <div class="results-grid">
-                <div class="glass p-8 rounded-3xl border border-white/10 flex flex-col items-center justify-center text-center space-y-6 premium-border">
-                    <div id="verdict-orb" class="w-24 h-24 rounded-full flex items-center justify-center animate-pulse-slow">
-                        <i id="verdict-icon" data-lucide="shield-check" class="w-12 h-12 text-white"></i>
+                <div class="glass p-6 sm:p-8 rounded-3xl border border-white/10 flex flex-col items-center justify-center text-center space-y-6 premium-border md:col-span-1">
+                    <div id="verdict-orb" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center animate-pulse-slow">
+                        <i id="verdict-icon" data-lucide="shield-check" class="w-10 h-10 sm:w-12 sm:h-12 text-white"></i>
                     </div>
                     <div>
-                        <div id="verdict-label" class="text-4xl font-display font-black tracking-tighter uppercase mb-2">Safe</div>
-                        <p id="verdict-desc" class="text-zinc-500 text-sm px-4"></p>
+                        <div id="verdict-label" class="text-3xl sm:text-4xl font-display font-black tracking-tighter uppercase mb-2">Safe</div>
+                        <p id="verdict-desc" class="text-zinc-500 text-xs sm:text-sm px-2"></p>
                     </div>
                     
                     <div class="radial-progress" id="trust-radial" style="--value: 98; --color: #10B981;">
-                        <span class="text-4xl font-display font-bold text-white"><span id="trust-score-num">98</span>%</span>
+                        <span class="text-3xl sm:text-4xl font-display font-bold text-white"><span id="trust-score-num">98</span>%</span>
                         <span class="text-[10px] uppercase tracking-widest text-zinc-600 font-bold block">Trust Score</span>
                     </div>
                 </div>
 
-                <div class="glass p-6 rounded-3xl border border-white/10 md:col-span-2 overflow-hidden">
-                    <h3 class="text-white font-bold mb-6 flex items-center gap-2">
-                        <i data-lucide="list-checks" class="text-emerald-500 w-5 h-5"></i>
-                        Security Pattern Audit
-                    </h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left">
-                            <thead class="text-xs uppercase text-zinc-600 border-b border-white/5">
+                <div class="glass p-4 sm:p-6 rounded-3xl border border-white/10 md:col-span-2 overflow-hidden flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4 sm:mb-6">
+                        <h3 class="text-white font-bold flex items-center gap-2 text-sm sm:text-base">
+                            <i data-lucide="list-checks" class="text-emerald-500 w-5 h-5"></i>
+                            Security Pattern &amp; Telemetry Audit
+                        </h3>
+                        <span class="text-[10px] text-zinc-500 font-mono md:hidden flex items-center gap-1">
+                            <i data-lucide="arrow-left-right" class="w-3 h-3 text-emerald-400"></i> Scroll
+                        </span>
+                    </div>
+                    <div class="overflow-x-auto audit-table-container -mx-2 px-2">
+                        <table class="w-full text-left min-w-[500px]">
+                            <thead class="text-[10px] sm:text-xs uppercase text-zinc-500 border-b border-white/5">
                                 <tr>
-                                    <th class="pb-4 pr-4">Security Check</th>
-                                    <th class="pb-4 pr-4">Result</th>
-                                    <th class="pb-4">Technical Rationale</th>
+                                    <th class="pb-3 pr-4 w-44">Security Check</th>
+                                    <th class="pb-3 pr-4 w-16 text-center">Status</th>
+                                    <th class="pb-3">Live Telemetry &amp; Rationale</th>
                                 </tr>
                             </thead>
-                            <tbody id="owasp-checks-body" class="text-sm divide-y divide-white/5"></tbody>
+                            <tbody id="owasp-checks-body" class="text-xs sm:text-sm divide-y divide-white/5"></tbody>
                         </table>
                     </div>
                 </div>

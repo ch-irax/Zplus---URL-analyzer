@@ -121,26 +121,54 @@ async function getRealReputation(domain) {
 // 2.3 Real Node Intelligence
 async function getRealNodeInfo(domain) {
   try {
-    // DNS lookup (simple with axios or node:dns)
-    const { data: ipRes } = await axios.get(`https://dns.google/resolve?name=${domain}`);
-    const ip = ipRes.Answer?.[0]?.data;
+    // DNS lookup (filtering for Type 1 IPv4 A-record)
+    const { data: ipRes } = await axios.get(`https://dns.google/resolve?name=${domain}&type=A`);
+    const ip = ipRes.Answer?.find(ans => ans.type === 1 && /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(ans.data))?.data || ipRes.Answer?.[0]?.data;
 
-    // Geolocation (IP-API or similar)
-    const geoRes = await axios.get(`http://ip-api.com/json/${ip}`);
-    const geo = `${geoRes.data.city}, ${geoRes.data.country}`;
+    // Geolocation
+    let geo = 'Unknown Location';
+    if (ip) {
+      const geoRes = await axios.get(`https://freeipapi.com/api/json/${ip}`).catch(() => null);
+      if (geoRes && geoRes.data) {
+        const parts = [geoRes.data.cityName, geoRes.data.regionName, geoRes.data.countryName].filter(p => p && p !== '-');
+        if (parts.length > 0) geo = parts.join(', ');
+      }
+    }
 
-    // Latency
+    // DNS Security & IP Range Checks
+    const dnsFlags = [];
+    let dnsPenalty = 0;
+    let cdnNote = null;
+
+    if (!ip) {
+      dnsFlags.push("Domain does not resolve (NXDOMAIN)");
+      dnsPenalty += 10;
+    } else if (/^0\./.test(ip) || ip === '255.255.255.255') {
+      dnsFlags.push("Invalid IP");
+    } else if (/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)/.test(ip)) {
+      dnsFlags.push("Resolves to private/loopback IP");
+      dnsPenalty += 5;
+    }
+
+    if (ip && /^(104\.(1[6-9]|2[0-7])\.|172\.6[4-9]\.|172\.7[0-1]\.|162\.15[8-9]\.|108\.162\.|198\.41\.|141\.101\.)/.test(ip)) {
+      cdnNote = "Domain is behind a CDN (Cloudflare), IP may vary by location";
+    } else if (ip && /^(23\.|104\.(6[4-9]|[7-9][0-9]|1[0-1][0-9]|12[0-7])\.)/.test(ip)) {
+      cdnNote = "Domain is behind a CDN (Akamai), IP may vary by location";
+    }
+
+    // Live Latency
     const latencyRes = await axios.get(`https://www.google.com/generate_204`, {
       headers: { 'Host': domain },
       timeout: 5000
     }).catch(() => ({ headers: { 'server-timing': '' } }));
     const latency = parseInt(latencyRes.headers['server-timing']?.match(/dns;dur=(\d+)/)?.[1] || 50);
 
+    const highRiskTlds = ['.xyz', '.top', '.link', '.pw', '.tk', '.ga', '.ml', '.cf', '.icu', '.work', '.online', '.loan'];
     const tldRisk = highRiskTlds.some(tld => domain.endsWith(tld)) ? 'High' : 'Low';
 
-    return { ip, geo, latency, tldRisk };
+    return { ip: ip || 'NXDOMAIN (None)', geo, latency: `${latency}ms`, tldRisk, dnsFlags, dnsPenalty, cdnNote };
   } catch (e) {
-    return { ip: 'Unknown', geo: 'Unknown', latency: 'N/A', tldRisk: 'Low' };
+    return { ip: 'NXDOMAIN (None)', geo: 'Unknown Location', latency: 'N/A', tldRisk: 'Low', dnsFlags: ['Domain does not resolve (NXDOMAIN)'], dnsPenalty: 10, cdnNote: null };
   }
 }
 

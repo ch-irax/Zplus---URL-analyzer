@@ -18,7 +18,7 @@ export function MorphText({
   words = ["CREATE", "DESIGN", "DEVELOP"],
   interval = 2500,
   subtext,
-  fontSize = "clamp(2rem, 10vw, 8rem)",
+  fontSize = "clamp(1.2rem, 4vw, 3.2rem)",
   fontFamily = "'Orbitron', 'Inter', sans-serif",
   className = "",
   textClassName = "",
@@ -94,7 +94,7 @@ export function MorphText({
           className="relative inline-flex items-center justify-center font-extrabold tracking-tight text-white leading-tight"
           style={{
             fontSize,
-            filter: "url(#react-morph-gooey)",
+            filter: isAnimating ? "url(#react-morph-gooey)" : "none",
             textShadow:
               "0 0 20px rgba(255, 255, 255, 0.2), 0 0 35px rgba(16, 185, 129, 0.15)",
           }}
